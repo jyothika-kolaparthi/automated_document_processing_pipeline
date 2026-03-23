@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs>
+    <style>
+      .title { font: 700 20px/1.2 Arial, Helvetica, sans-serif; fill: #0f172a; }
+      .box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 10; }
+      .box-title { font: 600 14px/1.2 Arial, Helvetica, sans-serif; fill: #0f172a; }
+      .box-text { font: 400 12px/1.4 Arial, Helvetica, sans-serif; fill: #334155; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+      .legend { font: 400 12px/1.2 Arial, Helvetica, sans-serif; fill: #0f172a; }
+      .note { font: 400 11px/1.2 Arial, Helvetica, sans-serif; fill: #475569; }
+      .bg { fill: #f8fafc; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+    </marker>
+  </defs>
+
+  <rect width="1200" height="720" class="bg" rx="0"/>
+
+  <text x="40" y="36" class="title">Automated Document Processing Pipeline</text>
+  <text x="40" y="58" class="note">Current implementation: Flask UI → Extraction → Parsing → Validation → Actions → Output</text>
+
+  <!-- User / Upload -->
+  <rect x="40" y="90" width="220" height="70" class="box" />
+  <text x="56" y="116" class="box-title">1) Web UI / Upload</text>
+  <text x="56" y="136" class="box-text">File + per-upload rules + recipient email</text>
+
+  <!-- Saved -->
+  <rect x="420" y="90" width="220" height="70" class="box" />
+  <text x="436" y="116" class="box-title">Uploaded File Saved</text>
+  <text x="436" y="136" class="box-text">Saved to uploads/ with timestamp</text>
+
+  <!-- Extraction -->
+  <rect x="40" y="200" width="320" height="90" class="box" />
+  <text x="56" y="226" class="box-title">Stage 1 - Extraction</text>
+  <text x="56" y="246" class="box-text">PDF text parsing or OCR (Tesseract)</text>
+  <text x="56" y="266" class="box-text">Outputs raw text</text>
+
+  <!-- Parsing -->
+  <rect x="420" y="200" width="320" height="90" class="box" />
+  <text x="436" y="226" class="box-title">Stage 2 - Parsing</text>
+  <text x="436" y="246" class="box-text">Regex heuristics → Name, Amount, Date, ID</text>
+
+  <!-- Validation -->
+  <rect x="740" y="200" width="320" height="120" class="box" />
+  <text x="756" y="226" class="box-title">Stage 3 - Validation</text>
+  <text x="756" y="246" class="box-text">Default rules in config.py (overridable)</text>
+  <text x="756" y="266" class="box-text">Amount.max_value default = <tspan font-weight="700">10,000</tspan></text>
+  <text x="756" y="286" class="box-text">Produces validation.is_valid + errors</text>
+
+  <!-- Arrows top row -->
+  <path d="M260 125 L420 125" class="arrow" />
+  <path d="M540 125 L540 200" class="arrow" />
+
+  <!-- Arrows between extraction and parsing and validation -->
+  <path d="M360 245 L420 245" class="arrow" />
+  <path d="M740 245 L740 245" style="display:none;"/>
+  <path d="M740 245 L740 240" class="arrow" />
+
+  <!-- Actions box -->
+  <rect x="40" y="340" width="1020" height="120" class="box" />
+  <text x="56" y="366" class="box-title">Stage 4 - Actions</text>
+  <text x="56" y="388" class="box-text">• high_amount_alert (log)</text>
+  <text x="236" y="388" class="box-text">• missing_fields_alert</text>
+  <text x="456" y="388" class="box-text">• manual_review_flag</text>
+  <text x="706" y="388" class="box-text">• email_notification (recipient per-upload)</text>
+  <text x="56" y="408" class="box-text">• duplicate_detected (output/.seen_hashes.json)</text>
+  <text x="456" y="408" class="box-text">• csv_export (output/processed_invoices.csv)</text>
+
+  <!-- Arrow from validation to actions -->
+  <path d="M900 320 L900 340" class="arrow" />
+
+  <!-- Output box -->
+  <rect x="40" y="490" width="1020" height="80" class="box" />
+  <text x="56" y="516" class="box-title">Stage 5 - Output</text>
+  <text x="56" y="536" class="box-text">Write JSON: output/{stem}_output.json</text>
+  <text x="356" y="536" class="box-text">Append CSV, store duplicates</text>
+
+  <!-- Arrow from actions to output -->
+  <path d="M540 460 L540 490" class="arrow" />
+
+  <!-- Legend / Notes -->
+  <rect x="820" y="30" width="360" height="140" fill="#fff" stroke="#e2e8f0" rx="8" />
+  <text x="836" y="54" class="legend">Notes</text>
+  <text x="836" y="74" class="note">• Tesseract required for OCR</text>
+  <text x="836" y="92" class="note">• Email: configure in pipeline/email_notifier.py</text>
+  <text x="836" y="110" class="note">• Prometheus & archive removed from current code</text>
+
+  <!-- Footer -->
+  <text x="40" y="700" class="note">Diagram auto-generated from repo structure • updated: 2026-03-23</text>
+</svg>
+

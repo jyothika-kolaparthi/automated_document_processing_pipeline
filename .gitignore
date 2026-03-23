@@ -1,0 +1,52 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Output and runtime artifacts
+output/
+output/*.json
+output/*.csv
+output/.seen_hashes.json
+
+# Uploads (user uploaded files)
+uploads/
+
+# Environment
+.env
+
+# pytest
+.pytest_cache/
+
+# Coverage
+.coverage
+coverage.xml
+htmlcov/
+
+# Python tooling caches
+.mypy_cache/
+.pyre/
+.pytest_cache/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+
+# Misc
+*.log

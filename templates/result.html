@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Result — {{ filename }} — Pipeline{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>📋 Processing Result</h2>
+        <span class="badge {{ 'badge-valid' if result.validation.is_valid else 'badge-invalid' }}"
+              style="font-size: 0.9rem; padding: 0.4rem 1rem;">
+            {{ '✅ VALID' if result.validation.is_valid else '❌ INVALID' }}
+        </span>
+    </div>
+
+    <table>
+        <tr><td style="width: 180px;"><strong>Source File</strong></td><td>{{ result.source_file }}</td></tr>
+        <tr><td><strong>Extraction Status</strong></td>
+            <td>
+                <span class="badge {{ 'badge-valid' if result.extraction.status == 'success' else 'badge-invalid' }}">
+                    {{ result.extraction.status }}
+                </span>
+                {% if result.extraction.error %}<span style="color: var(--danger); margin-left: 0.5rem;">{{ result.extraction.error }}</span>{% endif %}
+            </td>
+        </tr>
+        <tr><td><strong>Processing Time</strong></td><td>{{ result.processing_time_seconds }}s</td></tr>
+        <tr><td><strong>Processed At</strong></td><td>{{ result.processed_at }}</td></tr>
+    </table>
+</div>
+
+<!-- Extracted Fields -->
+<div class="card">
+    <h2>📝 Extracted Fields</h2>
+    <table>
+        <tr>
+            <th>Field</th><th>Value</th>
+        </tr>
+        <tr>
+            <td><strong>Name</strong></td>
+            <td>{{ result.extracted_fields.name or '—' }}</td>
+        </tr>
+        <tr>
+            <td><strong>Amount</strong></td>
+            <td>{{ '$%.2f'|format(result.extracted_fields.amount) if result.extracted_fields.amount is not none else '—' }}</td>
+        </tr>
+        <tr>
+            <td><strong>Date</strong></td>
+            <td>{{ result.extracted_fields.date or '—' }}</td>
+        </tr>
+        <tr>
+            <td><strong>ID</strong></td>
+            <td>{{ result.extracted_fields.id or '—' }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Validation -->
+<div class="card">
+    <h2>{{ '✅' if result.validation.is_valid else '⚠️' }} Validation</h2>
+    {% if result.validation.custom_rules_applied is defined and result.validation.custom_rules_applied %}
+    <p style="color: var(--warning); margin-bottom: 0.5rem;">🔧 Custom validation rules were applied</p>
+    {% endif %}
+    {% if result.validation.is_valid %}
+        <p style="color: var(--success); font-weight: 600;">All fields passed validation.</p>
+    {% else %}
+        <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+        {% for error in result.validation.errors %}
+            <li style="color: var(--danger); margin: 0.3rem 0;">{{ error }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+
+<!-- Actions Triggered -->
+<div class="card">
+    <h2>⚡ Actions Triggered ({{ result.actions_triggered|length }})</h2>
+    <table>
+        <tr><th>Action</th><th>Status</th><th>Message</th></tr>
+        {% for action in result.actions_triggered %}
+        <tr>
+            <td><span class="badge badge-action">{{ action.type }}</span></td>
+            <td>
+                <span class="badge {{ 'badge-valid' if action.status == 'triggered' else 'badge-invalid' }}">
+                    {{ action.status }}
+                </span>
+            </td>
+            <td style="font-size: 0.85rem;">{{ action.message }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Upload Another</a>
+    <a href="{{ url_for('results') }}" class="btn btn-secondary">View All Results</a>
+</div>
+{% endblock %}
+

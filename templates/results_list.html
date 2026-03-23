@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}All Results — Pipeline{% endblock %}
+
+{% block content %}
+{% if results %}
+<!-- Summary Cards — shown first -->
+<div class="card">
+    <h2>📈 Summary</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;">
+        <div style="text-align: center; padding: 1rem; background: #f1f5f9; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: 700;">{{ results|length }}</div>
+            <div style="color: var(--text-muted); font-size: 0.85rem;">Total Processed</div>
+        </div>
+        <div style="text-align: center; padding: 1rem; background: #dcfce7; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">
+                {{ results|selectattr('validation.is_valid')|list|length }}
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.85rem;">Valid</div>
+        </div>
+        <div style="text-align: center; padding: 1rem; background: #fee2e2; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">
+                {{ results|rejectattr('validation.is_valid')|list|length }}
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.85rem;">Invalid</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Processed Documents Table -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>📊 Processed Documents ({{ results|length }})</h2>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Upload New</a>
+    </div>
+
+    {% if results %}
+    <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+        <table style="min-width: 800px; white-space: nowrap;">
+            <tr>
+                <th>File</th>
+                <th>Name</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>ID</th>
+                <th>Status</th>
+                <th>Actions</th>
+                <th>Processed</th>
+            </tr>
+            {% for r in results %}
+            <tr>
+                <td style="font-weight: 500;">{{ r.source_file }}</td>
+                <td>{{ r.extracted_fields.name or '—' }}</td>
+                <td>{{ '$%.2f'|format(r.extracted_fields.amount) if r.extracted_fields.amount is not none else '—' }}</td>
+                <td>{{ r.extracted_fields.date or '—' }}</td>
+                <td><code>{{ r.extracted_fields.id or '—' }}</code></td>
+                <td>
+                    <span class="badge {{ 'badge-valid' if r.validation.is_valid else 'badge-invalid' }}">
+                        {{ 'Valid' if r.validation.is_valid else 'Invalid' }}
+                    </span>
+                </td>
+                <td>
+                    {% for action in r.actions_triggered %}
+                    <span class="badge badge-action" style="margin: 1px;">{{ action.type }}</span>
+                    {% endfor %}
+                </td>
+                <td style="font-size: 0.8rem; color: var(--text-muted);">
+                    {{ r.processed_at[:19] if r.processed_at else '—' }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+        No documents processed yet. <a href="{{ url_for('index') }}">Upload one</a>.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

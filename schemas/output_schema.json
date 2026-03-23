@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Document Processing Pipeline Output",
+  "description": "Output schema for processed document results",
+  "type": "object",
+  "required": ["source_file", "source_path", "extraction", "extracted_fields", "validation", "actions_triggered", "processing_time_seconds", "processed_at"],
+  "properties": {
+    "source_file": {
+      "type": "string",
+      "description": "Filename of the source document"
+    },
+    "source_path": {
+      "type": "string",
+      "description": "Full path to the source document"
+    },
+    "extraction": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success", "failed"]
+        },
+        "error": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "extracted_fields": {
+      "type": "object",
+      "required": ["name", "amount", "date", "id"],
+      "properties": {
+        "name": {
+          "type": ["string", "null"],
+          "description": "Extracted person/company name"
+        },
+        "amount": {
+          "type": ["number", "null"],
+          "description": "Extracted monetary amount"
+        },
+        "date": {
+          "type": ["string", "null"],
+          "description": "Extracted date string"
+        },
+        "id": {
+          "type": ["string", "null"],
+          "description": "Extracted document/invoice ID"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["is_valid", "errors", "custom_rules_applied"],
+      "properties": {
+        "is_valid": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "custom_rules_applied": {
+          "type": "boolean",
+          "description": "Whether custom validation rules were used instead of defaults"
+        }
+      }
+    },
+    "actions_triggered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "status", "message"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "high_amount_alert",
+              "manual_review_flag",
+              "success_log",
+              "missing_fields_alert",
+              "email_notification",
+              "duplicate_detected",
+              "csv_export",
+              "no_action"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["triggered", "ok", "not_configured", "auth_failed", "failed"]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "processing_time_seconds": {
+      "type": "number",
+      "description": "Time taken to process the document in seconds"
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 timestamp of when processing occurred"
+    }
+  }
+}

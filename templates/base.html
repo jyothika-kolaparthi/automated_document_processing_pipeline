@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Document Processing Pipeline{% endblock %}</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            line-height: 1.6;
+        }
+        nav {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 0 2rem; display: flex; align-items: center; gap: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        nav .logo { color: #fff; font-size: 1.2rem; font-weight: 700; padding: 1rem 0; }
+        nav .logo span { color: #60a5fa; }
+        nav a { color: #cbd5e1; text-decoration: none; padding: 1rem 0.5rem; font-size: 0.9rem; transition: color 0.2s; }
+        nav a:hover, nav a.active { color: #fff; border-bottom: 2px solid #60a5fa; }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card {
+            background: var(--card-bg); border-radius: var(--radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 2rem; margin-bottom: 1.5rem;
+        }
+        .card h2 { margin-bottom: 1rem; font-size: 1.3rem; }
+        .flash { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+        .flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .flash.warning { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+        .btn {
+            display: inline-block; padding: 0.6rem 1.5rem; border: none; border-radius: 8px;
+            font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.65rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { font-weight: 600; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .badge {
+            display: inline-block; padding: 0.2rem 0.65rem; border-radius: 20px;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-valid { background: #dcfce7; color: #166534; }
+        .badge-invalid { background: #fee2e2; color: #991b1b; }
+        .badge-action { background: #dbeafe; color: #1e40af; }
+        input[type="file"] { display: none; }
+        .file-label {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 2rem 3rem; border: 2px dashed var(--border); border-radius: var(--radius);
+            cursor: pointer; transition: border-color 0.2s; text-align: center; width: 100%;
+            justify-content: center; color: var(--text-muted);
+        }
+        .file-label:hover { border-color: var(--primary); color: var(--primary); }
+        .file-label.has-file { border-color: var(--success); color: var(--success); border-style: solid; }
+        input[type="number"], input[type="text"], select {
+            padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 6px;
+            font-size: 0.85rem; width: 100%;
+        }
+        label { font-size: 0.85rem; font-weight: 500; display: block; margin-bottom: 0.25rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+        .form-group { margin-bottom: 0.75rem; }
+        .toggle-section {
+            cursor: pointer; user-select: none; display: flex; align-items: center;
+            gap: 0.5rem; color: var(--primary); font-weight: 600; margin: 1rem 0;
+        }
+        .toggle-section:hover { text-decoration: underline; }
+        .hidden { display: none; }
+        .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+        .checkbox-row input[type="checkbox"] { width: auto; }
+        footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.8rem; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <div class="logo">📄 <span>Document Processing Pipeline</span></div>
+        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Upload</a>
+        <a href="{{ url_for('results') }}" class="{{ 'active' if request.endpoint == 'results' }}">Results</a>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>Built by <strong>Jyothika Kolaparthi</strong> · <a href="mailto:jyothikakolaparthi@gmail.com" style="color: var(--primary); text-decoration: none;">jyothikakolaparthi@gmail.com</a> · &copy; 2026</footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
+

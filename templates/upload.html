@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Upload Document — Pipeline{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📤 Upload Document for Processing</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Upload a PDF or image (PNG, JPG, TIFF) to extract and validate invoice data.
+    </p>
+
+    <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+        <!-- File input -->
+        <label for="file" class="file-label" id="fileLabel">
+            <span style="font-size: 2rem;">📁</span>
+            <span id="fileName">Click to select a file or drag &amp; drop</span>
+        </label>
+        <input type="file" name="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.tiff,.tif,.bmp" required>
+
+        <!-- Notification Email -->
+        <div class="form-group" style="margin-top: 1.5rem; position: relative;">
+            <label for="recipient_email" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                📩 Notification Email
+
+                <span class="info-wrapper">
+                    ℹ️
+                    <span class="custom-tooltip">
+                        If the uploaded invoice fails validation, an alert email with the extracted data and errors will be sent to this address so it can be reviewed manually.
+                    </span>
+                </span>
+            </label>
+
+            <input type="email" name="recipient_email" id="recipient_email"
+                   value="{{ email_recipient }}"
+                   placeholder="e.g. name@company.com"
+                   style="
+         width: 320px;
+         max-width: 100%;
+         padding: 8px 10px;
+         border: 1px solid #ccc;
+         border-radius: 6px;
+         font-size: 14px;
+       ">
+            <small style="color: var(--text-muted); display: block; margin-top: 0.3rem;">
+                Receives an alert to mail when the invoice is <strong>invalid</strong>.
+            </small>
+        </div>
+
+        <style>
+            .info-wrapper {
+                position: relative;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .custom-tooltip {
+                visibility: hidden;
+                opacity: 0;
+                width: 280px;
+                background-color: #2f3b52;
+                color: #fff;
+                text-align: left;
+                padding: 8px 10px;
+                border-radius: 6px;
+                position: absolute;
+                top: 125%;
+                left: 50%;
+                transform: translateX(-50%);
+                transition: opacity 0.2s ease;
+                font-size: 12px;
+                line-height: 1.4;
+                z-index: 1000;
+            }
+
+            .info-wrapper:hover .custom-tooltip {
+                visibility: visible;
+                opacity: 1;
+            }
+
+            .default-hint {
+                display: block;
+                margin-top: 0.25rem;
+                font-size: 0.75rem;
+                color: #94a3b8;
+                font-style: italic;
+            }
+        </style>
+
+        <!-- Custom Validation Toggle -->
+        <div class="toggle-section" onclick="toggleCustom()">
+            <span id="toggleArrow">▶</span> Custom Validation Rules (optional)
+        </div>
+
+        <div id="customRules" class="hidden">
+            <div class="checkbox-row" style="margin-bottom: 1rem;">
+                <input type="checkbox" name="use_custom_validation" id="useCustom">
+                <label for="useCustom" style="display: inline; margin: 0;">Enable custom validation rules</label>
+            </div>
+
+            <div id="rulesForm">
+                <!-- Name Rules -->
+                <h3 style="font-size: 0.95rem; margin: 1rem 0 0.5rem; color: var(--primary);">Name Rules</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name_min_length">Min Length</label>
+                        <input type="number" name="name_min_length" id="name_min_length"
+                               value="{{ defaults.name.min_length }}" min="0"
+                               placeholder="{{ defaults.name.min_length }}">
+                        <small class="default-hint">Default: {{ defaults.name.min_length }}</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="name_max_length">Max Length</label>
+                        <input type="number" name="name_max_length" id="name_max_length"
+                               value="{{ defaults.name.max_length }}" min="1"
+                               placeholder="{{ defaults.name.max_length }}">
+                        <small class="default-hint">Default: {{ defaults.name.max_length }}</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-row" style="margin-top: 1.5rem;">
+                            <input type="checkbox" name="name_required" id="name_required"
+                                   {{ 'checked' if defaults.name.required }}>
+                            <label for="name_required" style="display: inline; margin: 0;">Required</label>
+                        </div>
+                        <small class="default-hint">Default: {{ "Yes" if defaults.name.required else "No" }}</small>
+                    </div>
+                </div>
+
+                <!-- Amount Rules -->
+                <h3 style="font-size: 0.95rem; margin: 1rem 0 0.5rem; color: var(--primary);">Amount Rules</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="amount_min_value">Min Value ($)</label>
+                        <input type="number" name="amount_min_value" id="amount_min_value"
+                               value="{{ defaults.amount.min_value }}" step="0.01" min="0"
+                               placeholder="{{ defaults.amount.min_value }}">
+                        <small class="default-hint">Default: ${{ defaults.amount.min_value }}</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount_max_value">Max Value ($)</label>
+                        <input type="number" name="amount_max_value" id="amount_max_value"
+                               value="{{ defaults.amount.max_value }}" step="0.01" min="0"
+                               placeholder="{{ defaults.amount.max_value }}">
+                        <small class="default-hint">Default: ${{ "{:,.2f}".format(defaults.amount.max_value) }}</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-row" style="margin-top: 1.5rem;">
+                            <input type="checkbox" name="amount_required" id="amount_required"
+                                   {{ 'checked' if defaults.amount.required }}>
+                            <label for="amount_required" style="display: inline; margin: 0;">Required</label>
+                        </div>
+                        <small class="default-hint">Default: {{ "Yes" if defaults.amount.required else "No" }}</small>
+                    </div>
+                </div>
+
+                <!-- Date Rules -->
+                <h3 style="font-size: 0.95rem; margin: 1rem 0 0.5rem; color: var(--primary);">Date Rules</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="date_max_age_years">Max Age (years)</label>
+                        <input type="number" name="date_max_age_years" id="date_max_age_years"
+                               value="{{ defaults.date.max_age_years }}" min="1"
+                               placeholder="{{ defaults.date.max_age_years }}">
+                        <small class="default-hint">Default: {{ defaults.date.max_age_years }} years</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-row" style="margin-top: 1.5rem;">
+                            <input type="checkbox" name="date_allow_future" id="date_allow_future"
+                                   {{ 'checked' if defaults.date.allow_future }}>
+                            <label for="date_allow_future" style="display: inline; margin: 0;">Allow Future</label>
+                        </div>
+                        <small class="default-hint">Default: {{ "Yes" if defaults.date.allow_future else "No" }}</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-row" style="margin-top: 1.5rem;">
+                            <input type="checkbox" name="date_required" id="date_required"
+                                   {{ 'checked' if defaults.date.required }}>
+                            <label for="date_required" style="display: inline; margin: 0;">Required</label>
+                        </div>
+                        <small class="default-hint">Default: {{ "Yes" if defaults.date.required else "No" }}</small>
+                    </div>
+                </div>
+
+                <!-- ID Rules -->
+                <h3 style="font-size: 0.95rem; margin: 1rem 0 0.5rem; color: var(--primary);">ID Rules</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="id_min_length">Min Length</label>
+                        <input type="number" name="id_min_length" id="id_min_length"
+                               value="{{ defaults.id.min_length }}" min="0"
+                               placeholder="{{ defaults.id.min_length }}">
+                        <small class="default-hint">Default: {{ defaults.id.min_length }}</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_max_length">Max Length</label>
+                        <input type="number" name="id_max_length" id="id_max_length"
+                               value="{{ defaults.id.max_length }}" min="1"
+                               placeholder="{{ defaults.id.max_length }}">
+                        <small class="default-hint">Default: {{ defaults.id.max_length }}</small>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-row" style="margin-top: 1.5rem;">
+                            <input type="checkbox" name="id_required" id="id_required"
+                                   {{ 'checked' if defaults.id.required }}>
+                            <label for="id_required" style="display: inline; margin: 0;">Required</label>
+                        </div>
+                        <small class="default-hint">Default: {{ "Yes" if defaults.id.required else "No" }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">🚀 Process Document</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const fileInput = document.getElementById('file');
+    const fileLabel = document.getElementById('fileLabel');
+    const fileName = document.getElementById('fileName');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+            fileLabel.classList.add('has-file');
+        } else {
+            fileName.textContent = 'Click to select a file or drag & drop';
+            fileLabel.classList.remove('has-file');
+        }
+    });
+
+    function toggleCustom() {
+        const el = document.getElementById('customRules');
+        const arrow = document.getElementById('toggleArrow');
+        el.classList.toggle('hidden');
+        arrow.textContent = el.classList.contains('hidden') ? '▶' : '▼';
+    }
+</script>
+{% endblock %}
